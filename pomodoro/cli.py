@@ -6,6 +6,7 @@ from datetime import datetime
 from pomodoro import __version__
 from pomodoro.config import Config
 from pomodoro.cycle import plan
+from pomodoro.stats import summarize
 from pomodoro.storage import History, Session
 from pomodoro.timer import countdown
 
@@ -35,6 +36,19 @@ def cmd_start(args) -> int:
     return 0
 
 
+def cmd_stats(args) -> int:
+    summary = summarize(History().load())
+    print(f"Bugün      : {summary.today_pomodoros} pomodoro ({summary.today_minutes} dk)")
+    print(f"Bu hafta   : {summary.week_pomodoros} pomodoro ({summary.week_minutes} dk)")
+    print(f"Toplam     : {summary.total_pomodoros} pomodoro")
+    print(f"Seri       : {summary.streak_days} gün")
+    if summary.by_tag:
+        print("Etiketler  :")
+        for tag, count in summary.by_tag.items():
+            print(f"  {tag:<15} {count}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pomodoro",
@@ -50,6 +64,9 @@ def build_parser() -> argparse.ArgumentParser:
     start.add_argument("-l", "--long-break", type=int, default=15, help="Uzun mola (dk)")
     start.add_argument("-e", "--every", type=int, default=4, help="Kaç turda bir uzun mola")
     start.set_defaults(func=cmd_start)
+
+    stats = sub.add_parser("stats", help="İstatistikleri göster")
+    stats.set_defaults(func=cmd_stats)
     return parser
 
 
