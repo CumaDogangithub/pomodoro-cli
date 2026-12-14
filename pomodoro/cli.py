@@ -6,6 +6,7 @@ from datetime import datetime
 from pomodoro import __version__
 from pomodoro.config import Config
 from pomodoro.cycle import plan
+from pomodoro.notify import notify
 from pomodoro.stats import summarize
 from pomodoro.storage import History, Session
 from pomodoro.timer import countdown
@@ -40,6 +41,8 @@ def cmd_start(args) -> int:
         if not finished:
             print("Durduruldu.")
             return 1
+        if not args.quiet:
+            notify("Pomodoro", f"{LABELS[kind].strip()} bitti")
     print("Tüm turlar tamamlandı.")
     return 0
 
@@ -72,6 +75,7 @@ def build_parser() -> argparse.ArgumentParser:
     start.add_argument("-l", "--long-break", type=int, default=15, help="Uzun mola (dk)")
     start.add_argument("-e", "--every", type=int, default=4, help="Kaç turda bir uzun mola")
     start.add_argument("-t", "--tag", help="Oturum etiketi (ör. ders, proje)")
+    start.add_argument("-q", "--quiet", action="store_true", help="Bildirim gönderme")
     start.set_defaults(func=cmd_start)
 
     stats = sub.add_parser("stats", help="İstatistikleri göster")
