@@ -60,6 +60,18 @@ def cmd_stats(args) -> int:
     return 0
 
 
+def cmd_history(args) -> int:
+    sessions = [s for s in History().load() if s.kind == "work"]
+    if not sessions:
+        print("Henüz kayıtlı oturum yok.")
+        return 0
+    for s in sessions[-args.limit:]:
+        status = "tamam" if s.completed else "yarım"
+        tag = f" [{s.tag}]" if s.tag else ""
+        print(f"{s.start:%d.%m.%Y %H:%M}  {s.minutes:>3} dk  {status}{tag}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pomodoro",
@@ -80,6 +92,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     stats = sub.add_parser("stats", help="İstatistikleri göster")
     stats.set_defaults(func=cmd_stats)
+
+    hist = sub.add_parser("history", help="Son çalışma oturumlarını listele")
+    hist.add_argument("-n", "--limit", type=int, default=10, help="Gösterilecek kayıt sayısı")
+    hist.set_defaults(func=cmd_history)
     return parser
 
 
