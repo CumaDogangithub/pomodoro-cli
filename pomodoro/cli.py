@@ -28,7 +28,15 @@ def cmd_start(args) -> int:
     for kind, minutes in plan(config, args.rounds):
         started = datetime.now().isoformat(timespec="seconds")
         finished = countdown(minutes * 60, label=LABELS[kind])
-        history.add(Session(kind=kind, started_at=started, minutes=minutes, completed=finished))
+        history.add(
+            Session(
+                kind=kind,
+                started_at=started,
+                minutes=minutes,
+                completed=finished,
+                tag=args.tag if kind == "work" else None,
+            )
+        )
         if not finished:
             print("Durduruldu.")
             return 1
@@ -63,6 +71,7 @@ def build_parser() -> argparse.ArgumentParser:
     start.add_argument("-s", "--short-break", type=int, default=5, help="Kısa mola (dk)")
     start.add_argument("-l", "--long-break", type=int, default=15, help="Uzun mola (dk)")
     start.add_argument("-e", "--every", type=int, default=4, help="Kaç turda bir uzun mola")
+    start.add_argument("-t", "--tag", help="Oturum etiketi (ör. ders, proje)")
     start.set_defaults(func=cmd_start)
 
     stats = sub.add_parser("stats", help="İstatistikleri göster")
